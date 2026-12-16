@@ -1,0 +1,182 @@
+﻿<!DOCTYPE html>
+<html>
+
+<head>
+    <title>BloodConnect - My Profile</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #FEE2E2;
+            margin: 0;
+        }
+
+        header {
+            background: #B91C1C;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        nav {
+            background: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #B91C1C;
+            margin: 12px;
+            font-weight: bold;
+        }
+
+        .container {
+            background: white;
+            width: 400px;
+            margin: 60px auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        h2 {
+            color: #B91C1C;
+        }
+
+        .details {
+            text-align: left;
+            margin-top: 25px;
+            line-height: 2.5;
+            font-size: 17px;
+        }
+
+        button {
+            background: #B91C1C;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        button:hover {
+            background: #991B1B;
+        }
+
+
+        /* BLOODCONNECT WATERMARK */
+        body {
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: url("images/blood-donation-watermark.webp");
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: min(90vw, 900px) auto;
+            opacity: 0.35;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body > * {
+            position: relative;
+            z-index: 1;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<header>
+    <h1>BloodConnect â¤ï¸</h1>
+    <p>My Profile</p>
+</header>
+
+<nav>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="finddonor.html">Find Donor</a>
+    <a href="bloodstock.html">Blood Stock</a>
+    <a href="request.html">Blood Request</a>
+</nav>
+
+<div class="container">
+
+    <h2>My Profile ðŸ‘¤</h2>
+
+    <div class="details">
+
+        <p><b>Name:</b> <span id="userName">Loading...</span></p>
+
+        <p><b>Phone Number:</b> <span id="userPhone">Loading...</span></p>
+
+    </div>
+
+    <button onclick="logout()">Logout</button>
+
+</div>
+
+<script>
+
+async function loadProfile() {
+
+    const user = JSON.parse(localStorage.getItem("loggedInUser"));
+
+    if (!user || !user.phone) {
+        alert("Please login first!");
+        window.location.href = "login.html";
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            "/api/profile/" + encodeURIComponent(user.phone)
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert(data.message || "Unable to load profile");
+            return;
+        }
+
+        document.getElementById("userName").innerText = data.Name;
+
+        document.getElementById("userPhone").innerText = data.Phone_No;
+
+    }
+
+    catch (error) {
+
+        alert("Unable to connect to server");
+
+        console.error(error);
+
+    }
+
+}
+
+function logout() {
+
+    localStorage.removeItem("loggedInUser");
+
+    window.location.href = "login.html";
+
+}
+
+loadProfile();
+
+</script>
+
+</body>
+</html>
