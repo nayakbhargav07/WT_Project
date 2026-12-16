@@ -1,0 +1,253 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>BloodConnect - Donor Registration</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #FEE2E2;
+        }
+
+        header {
+            background: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            color: #B91C1C;
+        }
+
+        nav {
+            background: #343a40;
+            padding: 18px;
+            text-align: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 15px;
+        }
+
+        .container {
+            width: 55%;
+            margin: 35px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        h2 {
+            color: #B91C1C;
+            margin-bottom: 20px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #B91C1C;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #991B1B;
+        }
+
+        #message {
+            margin-top: 15px;
+            color: green;
+        }
+
+
+        /* BLOODCONNECT WATERMARK */
+        body {
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: url("images/blood-donation-watermark.webp");
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: min(90vw, 900px) auto;
+            opacity: 0.35;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body > * {
+            position: relative;
+            z-index: 1;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>â¤ï¸ BloodConnect</h2>
+    <span>Donor Registration</span>
+</header>
+
+<nav>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="finddonor.html">Find Donors</a>
+    <a href="bloodstock.html">Blood Availability</a>
+    <a href="request.html">Request Blood</a>
+    <a href="donor.html">Become a Donor</a>
+</nav>
+
+<div class="container">
+
+    <h2>Register as a Blood Donor</h2>
+
+    <form onsubmit="registerDonor(event)">
+
+        <input type="text"
+               id="name"
+               placeholder="Enter Full Name"
+               required>
+
+        <input type="tel"
+               id="contact"
+               placeholder="Enter Contact Number"
+               pattern="[0-9]{10}"
+               maxlength="10"
+               required>
+
+        <select id="bloodGroup" required>
+
+            <option value="">Select Blood Group</option>
+            <option>A+</option>
+            <option>A-</option>
+            <option>B+</option>
+            <option>B-</option>
+            <option>O+</option>
+            <option>O-</option>
+            <option>AB+</option>
+            <option>AB-</option>
+
+        </select>
+
+        <input type="text"
+               id="location"
+               placeholder="Enter Location"
+               required>
+
+        <button type="submit">
+            Register as Donor
+        </button>
+
+    </form>
+
+    <p id="message"></p>
+
+</div>
+
+<script>
+
+async function registerDonor(event) {
+
+    event.preventDefault();
+
+    const name =
+        document.getElementById("name").value.trim();
+
+    const contact =
+        document.getElementById("contact").value.trim();
+
+    const bloodGroup =
+        document.getElementById("bloodGroup").value;
+
+    const location =
+        document.getElementById("location").value.trim();
+
+    if (!/^[A-Za-z]+(?:[ .'-][A-Za-z]+)*$/.test(name)) {
+
+        alert("Name should contain only letters. Numbers are not allowed.");
+        return;
+
+    }
+
+    if (!/^\d{10}$/.test(contact)) {
+
+        alert("Enter a valid 10 digit contact number.");
+        return;
+
+    }
+
+    try {
+
+        const response = await fetch('/api/donor', {
+
+            method: 'POST',
+
+            headers: {
+                'Content-Type': 'application/json'
+            },
+
+            body: JSON.stringify({
+                name,
+                contact,
+                bloodGroup,
+                location
+            })
+
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+
+            document.getElementById("message").innerText =
+                result.message;
+
+            return;
+
+        }
+
+        document.getElementById("message").innerText =
+            "Congratulations! You have successfully registered as a donor.";
+
+        document.querySelector("form").reset();
+
+    } catch (error) {
+
+        alert("Unable to register donor. Please try again.");
+
+        console.log(error);
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>

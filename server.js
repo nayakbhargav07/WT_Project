@@ -1,4 +1,6 @@
 const express = require('express');
+const fs = require('fs');
+const path = require('path');
 const con = require('./db');
 const bcrypt = require('bcryptjs');
 
@@ -8,7 +10,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Serve HTML, CSS and JavaScript files
-app.use(express.static(__dirname));
+app.use(express.static(path.join(__dirname, 'public')));
 
 
 // SIGN UP API
@@ -329,13 +331,7 @@ app.post('/api/donor', function(req, res) {
         }
 
         // Generate registration ID and insert donor
-        const insertSQL = `
-            INSERT INTO BLOOD_DONOR
-            (Registration_ID, Name, Contact, Blood_Group, Location, Registration_Date)
-            SELECT COALESCE(MAX(Registration_ID), 0) + 1,
-                   ?, ?, ?, ?, CURDATE()
-            FROM BLOOD_DONOR
-        `;
+        const insertSQL = "INSERT INTO BLOOD_DONOR (Name, Contact, Blood_Group, Location, Registration_Date) VALUES (?, ?, ?, ?, CURDATE())";
 
         con.query(
             insertSQL,
@@ -627,9 +623,30 @@ app.get('/api/test-db', function(req, res) {
 });
 
 
-// START SERVER
-app.listen(3000, function() {
-
-    console.log("BloodConnect server running at http://localhost:3000");
-
+// DATABASE HEALTH CHECK
+app.get('/api/health', function(req, res) {
+    con.query('SELECT 1 AS databaseConnected', function(err) {
+        if (err) {
+            return res.status(503).json({ status: 'error', message: 'Database unavailable' });
+        }
+        res.json({ status: 'ok', database: 'connected' });
+    });
 });
+
+// START SERVER AFTER THE SCHEMA IS READY
+async function startServer() {
+    try {
+        const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
+        await con.promise().query(schema);
+        const port = Number(process.env.PORT || 3000);
+        app.listen(port, '0.0.0.0', function() {
+            console.log('BloodConnect server listening on port ' + port);
+        });
+    } catch (error) {
+        console.error('Unable to start BloodConnect. Check the database settings and schema permissions.');
+        console.error(error.message);
+        process.exit(1);
+    }
+}
+
+startServer();
