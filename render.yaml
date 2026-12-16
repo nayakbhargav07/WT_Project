@@ -11,15 +11,8 @@ services:
         value: production
       - key: CORS_ORIGIN
         value: https://nayakbhargav07.github.io
-      - key: MYSQL_SSL
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
         value: "true"
-      - key: MYSQLHOST
-        sync: false
-      - key: MYSQLPORT
-        sync: false
-      - key: MYSQLUSER
-        sync: false
-      - key: MYSQLPASSWORD
-        sync: false
-      - key: MYSQLDATABASE
         sync: false

@@ -1,33 +1,26 @@
 # BloodConnect
 
-BloodConnect uses GitHub Pages for the website, Render for the Express API, and TiDB Cloud Starter for a shared MySQL-compatible database. The code and deployment settings are stored in this GitHub repository.
+## Hosting overview
 
-## Deploy the database on TiDB Cloud
+GitHub Pages hosts the static frontend in `docs/`. Supabase hosts the shared PostgreSQL database. The Express/Node API must run on a backend host such as Render; GitHub Pages cannot run Node servers or connect directly to a private database. The browser talks to the API, and the API talks to Supabase.
 
-1. Sign in to TiDB Cloud and create a TiDB Cloud Starter instance using MySQL compatibility.
-2. In the connection panel, choose the public endpoint and copy the host, port, username, and generated password. TiDB Starter requires TLS; this project enables it with MYSQL_SSL=true.
-3. Create/select the database name for the app (for example, test). Keep the database password private.
-4. TiDB Starter currently provides a free monthly quota for eligible instances. The service restricts new connections after the quota is reached.
+## Connect Supabase and Render
 
-## Deploy the API on Render
+1. Create a Supabase project and keep its database password private.
+2. In Supabase, open **Connect** and copy the PostgreSQL connection URI. If using Render's free service, choose the **Session pooler** connection when available; otherwise use Supabase's recommended pooler URI. Replace the password placeholder with your database password.
+3. In Render, create a Blueprint from this repository and the `main` branch. The `render.yaml` file creates the API service and asks for `DATABASE_URL`.
+4. Paste the Supabase PostgreSQL URI into Render's `DATABASE_URL` secret field. Leave `DATABASE_SSL=true`. Never commit this URI or put it in frontend JavaScript.
+5. Wait for the API deploy. Open `https://YOUR-API.onrender.com/api/health`; it should return `{"status":"ok","database":"connected"}`.
+6. Copy the API base URL and set it in `docs/api-config.js`, for example: `window.BLOODCONNECT_API_BASE_URL = 'https://YOUR-API.onrender.com';`
+7. Commit and push that frontend URL change to GitHub. In the repository's **Settings → Pages**, publish from the `main` branch and `/docs` folder. The frontend will use the API and shared Supabase database.
 
-1. Sign in to Render using the GitHub account that owns this repository.
-2. Choose New > Blueprint, connect nayakbhargav07/WT_Project, and select the main branch. Render reads render.yaml.
-3. During Blueprint setup, enter the TiDB values for MYSQLHOST, MYSQLPORT, MYSQLUSER, MYSQLPASSWORD, and MYSQLDATABASE. The Blueprint already sets TLS, the GitHub Pages CORS origin, health check, and start command.
-4. Apply the Blueprint and wait for the deploy to complete.
-5. In Render, open the web service and copy its public onrender.com URL. Check URL/api/health; it should report that the database is connected.
+The server creates the tables and initial blood stock rows on its first startup. Existing database records are not copied automatically; migrate them separately if needed.
 
-## Connect GitHub Pages to the API
+## Run locally with WAMP/MySQL
 
-After the Render service is deployed, set BLOODCONNECT_API_BASE_URL in docs/api-config.js to the Render public URL, including https:// and without a trailing slash. Commit and push that change. The Pages frontend will then call the Render API.
+1. Start WAMP and make sure MySQL is running.
+2. Install Node.js, then copy `.env.example` to `.env` and set the local MySQL username, password, port, and database name. Create the database in phpMyAdmin if it does not exist.
+3. Run `npm install`, then `npm start` from this folder.
+4. Open `http://localhost:3000`.
 
-Render's free web service sleeps after 15 minutes without traffic and can take about a minute to wake for the next request. TiDB's free tier also has storage and monthly request quotas. Check each provider's dashboard for current usage and limits.
-
-## Run locally
-
-1. Install Node.js and MySQL 8.
-2. Copy .env.example to .env and fill in the database values. Use MYSQL_SSL=true for TiDB Cloud.
-3. Run npm install and npm start.
-4. Open http://localhost:3000. The app creates the required tables and initial blood-stock rows on startup.
-
-The schema and application code are in this repository. Existing records from a previous database provider must be exported and imported separately; they are not stored in GitHub.
+When `DATABASE_URL` is a PostgreSQL URI, the API uses Supabase. If it is empty, the API uses the MySQL settings for local WAMP.

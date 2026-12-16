@@ -57,7 +57,7 @@ app.post('/api/signup', async function(req, res) {
 
             if (err) {
 
-                if (err.code === 'ER_DUP_ENTRY') {
+                if (['ER_DUP_ENTRY', '23505'].includes(err.code)) {
                     return res.status(409).json({
                         message: "Phone number already registered"
                     });
@@ -627,7 +627,7 @@ app.post('/api/confirm-donation', function(req, res) {
 // TEST DATABASE
 app.get('/api/test-db', function(req, res) {
 
-    con.query('SHOW TABLES', function(err, results) {
+    con.listTables(function(err, results) {
 
         if (err) {
             return res.status(500).send(err.message);
@@ -656,8 +656,7 @@ app.get('/api/health', function(req, res) {
 // START SERVER AFTER THE SCHEMA IS READY
 async function startServer() {
     try {
-        const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
-        await con.promise().query(schema);
+        await con.initializeSchema();
         const port = Number(process.env.PORT || 3000);
         app.listen(port, '0.0.0.0', function() {
             console.log('BloodConnect server listening on port ' + port);
