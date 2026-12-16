@@ -19,6 +19,11 @@ if (fs.existsSync(envFile)) {
     }
 }
 
+function getSslConfig() {
+    return process.env.MYSQL_SSL === 'true'
+        ? { minVersion: 'TLSv1.2' }
+        : undefined;
+}
 function getDatabaseConfig() {
     const connectionUrl = process.env.MYSQL_URL || process.env.DATABASE_URL;
     if (connectionUrl) {
@@ -35,6 +40,7 @@ function getDatabaseConfig() {
             waitForConnections: true,
             connectionLimit: Number(process.env.DB_CONNECTION_LIMIT || 10),
             queueLimit: 0,
+            ssl: getSslConfig(),
             multipleStatements: true
         };
     }
@@ -48,6 +54,7 @@ function getDatabaseConfig() {
         waitForConnections: true,
         connectionLimit: Number(process.env.DB_CONNECTION_LIMIT || 10),
         queueLimit: 0,
+            ssl: getSslConfig(),
         multipleStatements: true
     };
 

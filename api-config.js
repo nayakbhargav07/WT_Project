@@ -7,7 +7,7 @@ window.BLOODCONNECT_API_BASE_URL = '';
     window.fetch = function (input, options) {
         if (typeof input === 'string' && input.startsWith('/api/')) {
             if (!apiBase && window.location.hostname.endsWith('github.io')) {
-                return Promise.reject(new Error('Set the Railway service URL in docs/api-config.js before using this GitHub Pages site.'));
+                return Promise.reject(new Error('Set the Render service URL in docs/api-config.js before using this GitHub Pages site.'));
             }
             input = apiBase + input;
         }

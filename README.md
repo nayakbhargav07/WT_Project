@@ -1,26 +1,33 @@
 # BloodConnect
 
-BloodConnect is a full-stack Express and MySQL application. Railway can serve its pages and API from one host. The GitHub Pages copy uses docs/api-config.js to call the Railway API and requires the Pages origin to be allowed by CORS.
+BloodConnect uses GitHub Pages for the website, Render for the Express API, and TiDB Cloud Starter for a shared MySQL-compatible database. The code and deployment settings are stored in this GitHub repository.
+
+## Deploy the database on TiDB Cloud
+
+1. Sign in to TiDB Cloud and create a TiDB Cloud Starter instance using MySQL compatibility.
+2. In the connection panel, choose the public endpoint and copy the host, port, username, and generated password. TiDB Starter requires TLS; this project enables it with MYSQL_SSL=true.
+3. Create/select the database name for the app (for example, test). Keep the database password private.
+4. TiDB Starter currently provides a free monthly quota for eligible instances. The service restricts new connections after the quota is reached.
+
+## Deploy the API on Render
+
+1. Sign in to Render using the GitHub account that owns this repository.
+2. Choose New > Blueprint, connect nayakbhargav07/WT_Project, and select the main branch. Render reads render.yaml.
+3. During Blueprint setup, enter the TiDB values for MYSQLHOST, MYSQLPORT, MYSQLUSER, MYSQLPASSWORD, and MYSQLDATABASE. The Blueprint already sets TLS, the GitHub Pages CORS origin, health check, and start command.
+4. Apply the Blueprint and wait for the deploy to complete.
+5. In Render, open the web service and copy its public onrender.com URL. Check URL/api/health; it should report that the database is connected.
+
+## Connect GitHub Pages to the API
+
+After the Render service is deployed, set BLOODCONNECT_API_BASE_URL in docs/api-config.js to the Render public URL, including https:// and without a trailing slash. Commit and push that change. The Pages frontend will then call the Render API.
+
+Render's free web service sleeps after 15 minutes without traffic and can take about a minute to wake for the next request. TiDB's free tier also has storage and monthly request quotas. Check each provider's dashboard for current usage and limits.
 
 ## Run locally
 
-1. Install Node.js 20 or newer and MySQL 8.
-2. Create a MySQL database named BloodConnect1.
-3. Copy .env.example to .env and fill in the MySQL values. Never commit .env.
-4. Run npm install, then npm start.
-5. Open http://localhost:3000. On startup, the app creates its tables and initial zero-unit blood stock rows from schema.sql.
+1. Install Node.js and MySQL 8.
+2. Copy .env.example to .env and fill in the database values. Use MYSQL_SSL=true for TiDB Cloud.
+3. Run npm install and npm start.
+4. Open http://localhost:3000. The app creates the required tables and initial blood-stock rows on startup.
 
-## Deploy on Railway
-
-1. Create a Railway project from this GitHub repository.
-2. Add a MySQL database service to the Railway project.
-3. In the app service, add variable references for MYSQLHOST, MYSQLPORT, MYSQLUSER, MYSQLPASSWORD, and MYSQLDATABASE from the MySQL service. Keep the database password in Railway variables; do not put it in source code.
-4. Set the app service start command to npm start. Railway detects the Node project and installs from package-lock.json.
-5. Deploy the app service and open its generated public domain. The app binds to Railway's PORT on 0.0.0.0 and serves both website pages and API endpoints.
-6. Check your-domain/api/health for app and database status.
-7. In Railway variables, set CORS_ORIGIN to https://nayakbhargav07.github.io (or add any additional allowed origins as a comma-separated list).
-8. The GitHub Pages API config points to https://wtproject-production.up.railway.app. If Railway gives the service a different domain, update docs/api-config.js and push the change.
-
-The app runs schema.sql at startup using idempotent table creation. Keep the Railway MySQL service and its persistent volume attached to the project. Export any existing local database separately before deployment if you need to preserve its records; this repository contains the schema, not a copy of your local database contents.
-
-GitHub Pages cannot run this backend or connect to MySQL. Host the complete app through the Railway Node service.
+The schema and application code are in this repository. Existing records from a previous database provider must be exported and imported separately; they are not stored in GitHub.
