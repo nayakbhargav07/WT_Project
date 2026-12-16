@@ -19,7 +19,7 @@ BloodConnect is a full-stack Express and MySQL application. Railway can serve it
 5. Deploy the app service and open its generated public domain. The app binds to Railway's PORT on 0.0.0.0 and serves both website pages and API endpoints.
 6. Check your-domain/api/health for app and database status.
 7. In Railway variables, set CORS_ORIGIN to https://nayakbhargav07.github.io (or add any additional allowed origins as a comma-separated list).
-8. In docs/api-config.js, set BLOODCONNECT_API_BASE_URL to the Railway public service URL, without a trailing slash, then push that change to GitHub. The Pages frontend will send API requests to the Railway backend.
+8. The GitHub Pages API config points to https://wtproject-production.up.railway.app. If Railway gives the service a different domain, update docs/api-config.js and push the change.
 
 The app runs schema.sql at startup using idempotent table creation. Keep the Railway MySQL service and its persistent volume attached to the project. Export any existing local database separately before deployment if you need to preserve its records; this repository contains the schema, not a copy of your local database contents.
 

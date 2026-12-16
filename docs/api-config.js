@@ -1,4 +1,4 @@
-window.BLOODCONNECT_API_BASE_URL = '';
+window.BLOODCONNECT_API_BASE_URL = 'https://wtproject-production.up.railway.app';
 
 (function () {
     const apiBase = (window.BLOODCONNECT_API_BASE_URL || '').trim().replace(/\/+$/, '');
