@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>BloodConnect - Login and Sign Up</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(120deg, #FEE2E2, #FFFFFF);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: #FFFFFF;
+            padding: 30px;
+            width: 330px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(185, 28, 28, 0.2);
+            text-align: center;
+            border-top: 5px solid #B91C1C;
+        }
+
+        h2 {
+            color: #B91C1C;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border: 1px solid #B91C1C;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #B91C1C;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #991B1B;
+        }
+
+        .switch {
+            color: #B91C1C;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .switch:hover {
+            text-decoration: underline;
+        }
+
+        #message {
+            color: #15803D;
+            margin-top: 12px;
+        }
+    
+        /* BLOODCONNECT WATERMARK */
+        body {
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: url("images/blood-donation-watermark.webp");
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: min(90vw, 900px) auto;
+            opacity: 0.35;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body > * {
+            position: relative;
+            z-index: 1;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2 id="heading">Create Account</h2>
+
+    <select id="language" onchange="changeLanguage()">
+        <option value="English">English</option>
+        <option value="Hindi">हिन्दी</option>
+        <option value="Kannada">ಕನ್ನಡ</option>
+        <option value="Tamil">தமிழ்</option>
+        <option value="Telugu">తెలుగు</option>
+        <option value="Malayalam">മലയാളം</option>
+    </select>
+
+    <!-- SIGN UP -->
+
+    <div id="signup">
+
+        <input type="text" id="name"
+        placeholder="Enter Name">
+
+        <input type="tel" id="phone"
+        placeholder="Enter Phone Number">
+
+        <input type="password" id="password"
+        placeholder="Create Password">
+
+        <input type="password" id="confirmPassword"
+        placeholder="Re-enter Password">
+
+        <button onclick="signup()">Sign Up</button>
+
+        <p class="switch" onclick="showLogin()">
+            Already have an account? Login
+        </p>
+
+    </div>
+
+    <!-- LOGIN -->
+
+    <div id="login" style="display:none">
+
+        <input type="tel" id="loginPhone"
+        placeholder="Enter Phone Number">
+
+        <input type="password" id="loginPassword"
+        placeholder="Enter Password">
+
+        <button onclick="login()">Login</button>
+
+        <p class="switch" onclick="showSignup()">
+            Don't have an account? Sign Up
+        </p>
+
+    </div>
+
+    <p id="message"></p>
+
+</div>
+
+<script>
+
+// SHOW LOGIN
+
+function showLogin() {
+
+    document.getElementById("signup").style.display = "none";
+    document.getElementById("login").style.display = "block";
+
+    document.getElementById("heading").innerText = "Login";
+    document.getElementById("message").innerText = "";
+
+}
+
+
+// SHOW SIGN UP
+
+function showSignup() {
+
+    document.getElementById("signup").style.display = "block";
+    document.getElementById("login").style.display = "none";
+
+    document.getElementById("heading").innerText = "Create Account";
+    document.getElementById("message").innerText = "";
+
+}
+
+
+// SIGN UP FUNCTION
+
+async function signup() {
+
+    var name = document.getElementById("name").value.trim();
+    var phone = document.getElementById("phone").value.trim();
+    var password = document.getElementById("password").value;
+    var confirmPassword = document.getElementById("confirmPassword").value;
+
+    if (name === "" || phone === "" || password === "" || confirmPassword === "") {
+        alert("Please fill all fields");
+        return;
+    }
+
+    if (!/^[A-Za-z]+(?:[ .'-][A-Za-z]+)*$/.test(name)) {
+        alert("Name should contain only letters. Numbers and special characters are not allowed.");
+        return;
+    }
+
+    if (!/^\d{10}$/.test(phone)) {
+        alert("Enter a valid 10 digit phone number");
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        alert("Passwords do not match!");
+        return;
+    }
+
+    try {
+
+        const response = await fetch("/api/signup", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                name: name,
+                phone: phone,
+                password: password
+            })
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert(data.message || "Signup failed");
+            return;
+        }
+
+        alert(data.message);
+
+        document.getElementById("loginPhone").value = phone;
+
+        showLogin();
+
+    }
+
+    catch (error) {
+
+        alert("Unable to connect to server. Please try again.");
+
+        console.error(error);
+
+    }
+
+}
+
+
+// LOGIN FUNCTION
+
+async function login() {
+
+    var phone = document.getElementById("loginPhone").value.trim();
+    var password = document.getElementById("loginPassword").value;
+
+    if (phone === "" || password === "") {
+        alert("Please enter phone number and password");
+        return;
+    }
+
+    try {
+
+        const response = await fetch("/api/login", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                phone: phone,
+                password: password
+            })
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert(data.message || "Login failed");
+            return;
+        }
+
+        // Store only the user's name and phone number
+
+        localStorage.setItem("loggedInUser", JSON.stringify({
+            name: data.name,
+            phone: data.phone
+        }));
+
+        alert("Welcome " + data.name + "!");
+
+        window.location.href = "dashboard.html";
+
+    }
+
+    catch (error) {
+
+        alert("Unable to connect to server. Please try again.");
+
+        console.error(error);
+
+    }
+
+}
+
+
+// LANGUAGE SELECTION
+
+function changeLanguage() {
+
+    var lang = document.getElementById("language").value;
+
+    var heading = document.getElementById("heading");
+
+    var languages = {
+
+        English: ["Create Account", "Login"],
+        Hindi: ["खाता बनाएं", "लॉगिन"],
+        Kannada: ["ಖಾತೆ ರಚಿಸಿ", "ಲಾಗಿನ್"],
+        Tamil: ["கணக்கை உருவாக்கு", "உள்நுழைய"],
+        Telugu: ["ఖాతా సృష్టించండి", "లాగిన్"],
+        Malayalam: ["അക്കൗണ്ട് സൃഷ്ടിക്കുക", "ലോഗിൻ"]
+
+    };
+
+    if (document.getElementById("signup").style.display !== "none") {
+
+        heading.innerText = languages[lang][0];
+
+    }
+
+    else {
+
+        heading.innerText = languages[lang][1];
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>

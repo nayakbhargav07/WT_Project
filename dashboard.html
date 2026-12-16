@@ -1,0 +1,578 @@
+```html
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>BloodConnect Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f5f5;
+            position: relative;
+        }
+
+        header {
+            background: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px #ccc;
+        }
+
+        header h2 {
+            color: #a51f35;
+        }
+
+        header span {
+            color: #555;
+        }
+
+        nav {
+            background: #343a40;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 40px;
+            padding: 20px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 16px;
+        }
+
+        nav a:hover {
+            color: #ffb3bd;
+        }
+
+        .container {
+            padding: 30px 5%;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h1 {
+            color: #a51f35;
+            margin-bottom: 10px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+            gap: 25px;
+            width: 100%;
+            margin: 30px auto;
+        }
+
+        .stats .card {
+            flex: 1;
+            max-width: 300px;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            color: #a51f35;
+            font-size: 30px;
+            margin: 10px;
+        }
+
+        .card p {
+            color: #555;
+        }
+
+        .section-title {
+            margin: 25px 0 20px;
+            color: #333;
+        }
+
+        /* AVAILABLE BLOOD REQUESTS */
+
+        .requests-container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 30px 0;
+            box-shadow: 0 2px 8px #ddd;
+            overflow-x: auto;
+        }
+
+        .requests-container table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        .requests-container th,
+        .requests-container td {
+            padding: 14px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+
+        .requests-container th {
+            background: #a51f35;
+            color: white;
+        }
+
+        .requests-container tr:hover {
+            background: #FEE2E2;
+        }
+
+        #requestMessage {
+            margin-top: 15px;
+            color: #555;
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .action-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 8px #ddd;
+        }
+
+        .action-card h3 {
+            color: #a51f35;
+            margin-bottom: 12px;
+        }
+
+        .action-card p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            background: #a51f35;
+            color: white;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #791426;
+        }
+
+        footer {
+            background: #343a40;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+        }
+
+        @media(max-width: 800px) {
+            .actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .stats {
+                flex-wrap: wrap;
+            }
+        }
+
+        @media(max-width: 500px) {
+            .stats {
+                flex-direction: column;
+            }
+
+            .stats .card {
+                max-width: 100%;
+            }
+
+            .actions {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                padding: 15px;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            nav {
+                gap: 15px;
+            }
+        }
+
+        /* BLOODCONNECT WATERMARK */
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: url("images/blood-donation-watermark.webp");
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: min(90vw, 900px) auto;
+            opacity: 0.35;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body > * {
+            position: relative;
+            z-index: 1;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<header>
+    <h2>❤️ BloodConnect</h2>
+    <span id="welcomeUser">Welcome, User 👤</span>
+</header>
+
+<nav>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="finddonor.html">Find Donors</a>
+    <a href="bloodstock.html">Blood Availability</a>
+    <a href="request.html">Request Blood</a>
+    <a href="profile.html">My Profile</a>
+</nav>
+
+<div class="container">
+
+    <div class="welcome">
+        <h1>Dashboard</h1>
+        <p>Every drop counts. Every donor matters.</p>
+    </div>
+
+    <!-- DASHBOARD STATISTICS -->
+
+    <div class="stats">
+
+        <div class="card">
+            <h2 id="totalDonors">0</h2>
+            <p>Registered Donors</p>
+        </div>
+
+        <div class="card">
+            <h2 id="successfulDonations">0</h2>
+            <p>Successful Donations</p>
+        </div>
+
+        <div class="card">
+            <h2 id="activeRequests">0</h2>
+            <p>Active Requests</p>
+        </div>
+
+    </div>
+
+
+    <!-- AVAILABLE EMERGENCY BLOOD REQUESTS -->
+
+    <div class="requests-container">
+
+        <h2 class="section-title">Available Blood Requests</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Request ID</th>
+                    <th>Patient Name</th>
+                    <th>Blood Group</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="requestTable"></tbody>
+
+        </table>
+
+        <p id="requestMessage">Loading blood requests...</p>
+
+    </div>
+
+
+    <!-- QUICK ACTIONS -->
+
+    <h2 class="section-title">Quick Actions</h2>
+
+    <div class="actions">
+
+        <div class="action-card">
+            <h3>🔍 Find Donors</h3>
+            <p>Search donors by blood group and location.</p>
+
+            <button onclick="location.href='finddonor.html'">
+                Find Now
+            </button>
+        </div>
+
+        <div class="action-card">
+            <h3>🩸 Blood Stock</h3>
+            <p>Check available blood groups.</p>
+
+            <button onclick="location.href='bloodstock.html'">
+                View Stock
+            </button>
+        </div>
+
+        <div class="action-card">
+            <h3>📋 Request Blood</h3>
+            <p>Submit an emergency blood request.</p>
+
+            <button onclick="location.href='request.html'">
+                Request Now
+            </button>
+        </div>
+
+        <div class="action-card">
+            <h3>❤️ Become a Donor</h3>
+            <p>Register yourself as a blood donor.</p>
+
+            <button onclick="location.href='donor.html'">
+                Register
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+
+<footer>
+    <p>© 2026 BloodConnect | Save Lives, Donate Blood ❤️</p>
+</footer>
+
+
+<script>
+
+// DISPLAY LOGGED-IN USER
+
+const user = JSON.parse(localStorage.getItem("loggedInUser"));
+
+if (user) {
+
+    document.getElementById("welcomeUser").innerText =
+        "Welcome, " + user.name + " 👤";
+
+} else {
+
+    window.location.href = "login.html";
+
+}
+
+
+// LOAD DASHBOARD DATA FROM MYSQL
+
+async function loadDashboard() {
+
+    try {
+
+        const response = await fetch("/api/dashboard");
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to load dashboard");
+        }
+
+        document.getElementById("totalDonors").innerText =
+            data.totalDonors;
+
+        document.getElementById("successfulDonations").innerText =
+            data.successfulDonations;
+
+        document.getElementById("activeRequests").innerText =
+            data.activeRequests;
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+    }
+
+}
+
+
+// LOAD AVAILABLE BLOOD REQUESTS
+
+async function loadBloodRequests() {
+
+    const table = document.getElementById("requestTable");
+
+    const message = document.getElementById("requestMessage");
+
+    try {
+
+        const response = await fetch("/api/requests");
+
+        const requests = await response.json();
+
+        if (!response.ok) {
+            throw new Error("Unable to load requests");
+        }
+
+        table.innerHTML = "";
+
+        const pendingRequests = requests.filter(function(request) {
+
+            return request.Status === "Pending";
+
+        });
+
+        if (pendingRequests.length === 0) {
+
+            message.innerText = "No pending blood requests available.";
+
+            return;
+
+        }
+
+        message.innerText = "";
+
+        pendingRequests.forEach(function(request) {
+
+            const row = table.insertRow();
+
+            row.insertCell(0).innerText = request.Request_ID;
+
+            row.insertCell(1).innerText = request.Patient_Name;
+
+            row.insertCell(2).innerText = request.Blood_Group;
+
+            row.insertCell(3).innerText = request.Location;
+
+            row.insertCell(4).innerText = request.Status;
+
+            const actionCell = row.insertCell(5);
+
+            const button = document.createElement("button");
+
+            button.innerText = "Accept Request";
+
+            button.onclick = function() {
+
+                if (!user || !user.phone) {
+
+                    alert("Please log in again.");
+
+                    window.location.href = "login.html";
+
+                    return;
+
+                }
+
+                acceptRequest(request.Request_ID, user.phone);
+
+            };
+
+            actionCell.appendChild(button);
+
+        });
+
+    }
+
+    catch (error) {
+
+        message.innerText = "Unable to load blood requests.";
+
+        console.error(error);
+
+    }
+
+}
+
+
+// ACCEPT BLOOD REQUEST
+
+async function acceptRequest(requestId, donorContact) {
+
+    try {
+
+        const response = await fetch("/api/accept-request", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+
+                requestId: requestId,
+
+                donorContact: donorContact
+
+            })
+
+        });
+
+        const result = await response.json();
+
+        alert(result.message);
+
+        if (response.ok) {
+
+            loadBloodRequests();
+
+            loadDashboard();
+
+        }
+
+    }
+
+    catch (error) {
+
+        alert("Unable to accept request.");
+
+        console.error(error);
+
+    }
+
+}
+
+
+// LOAD BOTH DASHBOARD AND REQUESTS
+
+loadDashboard();
+
+loadBloodRequests();
+
+</script>
+
+</body>
+</html>
+```

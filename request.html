@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>BloodConnect - Request Blood</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #FEE2E2;
+        }
+
+        header {
+            background: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            color: #B91C1C;
+        }
+
+        nav {
+            background: #343a40;
+            padding: 18px;
+            text-align: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 15px;
+        }
+
+        .container {
+            width: 55%;
+            margin: 35px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        h2 {
+            color: #B91C1C;
+            margin-bottom: 20px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #B91C1C;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #991B1B;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 25px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #B91C1C;
+            color: white;
+        }
+
+        #message {
+            margin-top: 15px;
+            color: green;
+        }
+
+    
+        /* BLOODCONNECT WATERMARK */
+        body {
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: url("images/blood-donation-watermark.webp");
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: min(90vw, 900px) auto;
+            opacity: 0.35;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body > * {
+            position: relative;
+            z-index: 1;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>❤️ BloodConnect</h2>
+    <span>Request Blood</span>
+</header>
+
+<nav>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="finddonor.html">Find Donors</a>
+    <a href="bloodstock.html">Blood Availability</a>
+    <a href="request.html">Request Blood</a>
+    <a href="donor.html">Become a Donor</a>
+</nav>
+
+<div class="container">
+
+    <h2>Emergency Blood Request</h2>
+
+    <form onsubmit="submitRequest(event)">
+
+        <input type="text"
+               id="patientName"
+               placeholder="Enter Patient Name"
+               required>
+
+        <input type="tel"
+               id="contact"
+               placeholder="Enter Contact Number"
+               pattern="[0-9]{10}"
+               maxlength="10"
+               required>
+
+        <select id="bloodGroup" required>
+
+            <option value="">Select Blood Group</option>
+            <option>A+</option>
+            <option>A-</option>
+            <option>B+</option>
+            <option>B-</option>
+            <option>O+</option>
+            <option>O-</option>
+            <option>AB+</option>
+            <option>AB-</option>
+
+        </select>
+
+        <input type="text"
+               id="location"
+               placeholder="Enter Location"
+               required>
+
+        <button type="submit">
+            Submit Blood Request
+        </button>
+
+    </form>
+
+    <p id="message"></p>
+
+    <h2 style="margin-top:30px;">
+        Submitted Requests
+    </h2>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Request ID</th>
+                <th>Patient Name</th>
+                <th>Blood Group</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody id="requestTable"></tbody>
+
+    </table>
+
+</div>
+
+<script>
+
+// DISPLAY REQUESTS FROM MYSQL
+
+async function displayRequests() {
+
+    const table = document.getElementById("requestTable");
+
+    try {
+
+        const response = await fetch('/api/requests');
+
+        const requests = await response.json();
+
+        if (!response.ok) {
+            throw new Error("Unable to load requests");
+        }
+
+        table.innerHTML = "";
+
+        const user = JSON.parse(
+            localStorage.getItem("loggedInUser")
+        );
+
+        requests.forEach(function(request) {
+
+            const row = table.insertRow();
+
+            row.insertCell(0).innerText = request.Request_ID;
+            row.insertCell(1).innerText = request.Patient_Name;
+            row.insertCell(2).innerText = request.Blood_Group;
+            row.insertCell(3).innerText = request.Location;
+            row.insertCell(4).innerText = request.Status;
+
+            const actionCell = row.insertCell(5);
+
+            if (
+                user &&
+                String(user.phone) === String(request.Contact) &&
+                request.Status === "Accepted"
+            ) {
+
+                const button = document.createElement("button");
+
+                button.innerText = "Confirm Donation Received";
+
+                button.onclick = function() {
+
+                    confirmDonation(
+                        request.Request_ID,
+                        user.phone
+                    );
+
+                };
+
+                actionCell.appendChild(button);
+
+            }
+
+            else if (request.Status === "Completed") {
+
+                actionCell.innerText = "Donation Completed";
+
+            }
+
+            else {
+
+                actionCell.innerText = "Waiting";
+
+            }
+
+        });
+
+    }
+
+    catch (error) {
+
+        console.log("Error loading requests:", error);
+
+    }
+
+}
+
+
+// RECEIVER CONFIRMS SUCCESSFUL DONATION
+
+async function confirmDonation(requestId, receiverContact) {
+
+    const confirmation = confirm(
+        "Have you actually received the blood donation? Confirm only after the donation has taken place."
+    );
+
+    if (!confirmation) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch('/api/confirm-donation', {
+
+            method: 'POST',
+
+            headers: {
+                'Content-Type': 'application/json'
+            },
+
+            body: JSON.stringify({
+                requestId: requestId,
+                receiverContact: receiverContact
+            })
+
+        });
+
+        const result = await response.json();
+
+        alert(result.message);
+
+        if (response.ok) {
+
+            displayRequests();
+
+        }
+
+    }
+
+    catch (error) {
+
+        alert("Unable to confirm donation.");
+
+        console.log(error);
+
+    }
+
+}
+
+
+// SUBMIT REQUEST TO MYSQL
+
+async function submitRequest(event) {
+
+    event.preventDefault();
+
+    const patientName =
+        document.getElementById("patientName").value.trim();
+
+    const contact =
+        document.getElementById("contact").value.trim();
+
+    const bloodGroup =
+        document.getElementById("bloodGroup").value;
+
+    const location =
+        document.getElementById("location").value.trim();
+
+    if (!/^[A-Za-z]+(?:[ .'-][A-Za-z]+)*$/.test(patientName)) {
+
+        alert("Patient name should contain only letters. Numbers are not allowed.");
+        return;
+
+    }
+
+    if (!/^\d{10}$/.test(contact)) {
+
+        alert("Enter a valid 10 digit contact number.");
+
+        return;
+
+    }
+
+    try {
+
+        const response = await fetch('/api/request', {
+
+            method: 'POST',
+
+            headers: {
+                'Content-Type': 'application/json'
+            },
+
+            body: JSON.stringify({
+                patientName,
+                contact,
+                bloodGroup,
+                location
+            })
+
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+
+            alert(result.message || "Request submission failed.");
+
+            return;
+
+        }
+
+        document.getElementById("message").innerText =
+            "Your blood request has been submitted successfully!";
+
+        document.querySelector("form").reset();
+
+        displayRequests();
+
+    }
+
+    catch (error) {
+
+        alert("Unable to submit request. Please try again.");
+
+        console.log(error);
+
+    }
+
+}
+
+
+// LOAD REQUESTS WHEN PAGE OPENS
+
+displayRequests();
+
+</script>
+
+</body>
+</html>

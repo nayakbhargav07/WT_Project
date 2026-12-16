@@ -1,0 +1,301 @@
+```html
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>BloodConnect - Find Donors</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #FEE2E2;
+            position: relative;
+        }
+
+        header {
+            background: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px #ccc;
+        }
+
+        header h2 {
+            color: #B91C1C;
+        }
+
+        nav {
+            background: #343a40;
+            padding: 18px;
+            text-align: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 15px;
+        }
+
+        .container {
+            width: 85%;
+            margin: 35px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        h2 {
+            color: #B91C1C;
+            margin-bottom: 20px;
+        }
+
+        input, select {
+            padding: 12px;
+            margin: 10px 5px;
+            width: 220px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 12px 22px;
+            background: #B91C1C;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #991B1B;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 25px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background: #B91C1C;
+            color: white;
+        }
+
+        tr:hover {
+            background: #FEE2E2;
+        }
+
+        #message {
+            margin-top: 20px;
+        }
+
+        /* BLOODCONNECT WATERMARK */
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: url("images/blood-donation-watermark.webp");
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: min(90vw, 900px) auto;
+            opacity: 0.35;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body > * {
+            position: relative;
+            z-index: 1;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<header>
+    <h2>❤️ BloodConnect</h2>
+    <span>Find Donors</span>
+</header>
+
+
+<nav>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="finddonor.html">Find Donors</a>
+    <a href="bloodstock.html">Blood Availability</a>
+    <a href="request.html">Request Blood</a>
+    <a href="donor.html">Become a Donor</a>
+</nav>
+
+
+<div class="container">
+
+    <h2>Find Blood Donors</h2>
+
+    <label>Select Blood Group:</label>
+
+    <select id="bloodGroup">
+
+        <option value="">All Blood Groups</option>
+
+        <option>A+</option>
+        <option>A-</option>
+        <option>B+</option>
+        <option>B-</option>
+        <option>O+</option>
+        <option>O-</option>
+        <option>AB+</option>
+        <option>AB-</option>
+
+    </select>
+
+
+    <label>Location:</label>
+
+    <input
+        type="text"
+        id="location"
+        placeholder="Enter Location"
+    >
+
+
+    <button onclick="searchDonors()">Search</button>
+
+
+    <table>
+
+        <thead>
+
+            <tr>
+                <th>Registration ID</th>
+                <th>Name</th>
+                <th>Contact</th>
+                <th>Blood Group</th>
+                <th>Location</th>
+                <th>Registration Date</th>
+            </tr>
+
+        </thead>
+
+        <tbody id="donorTable"></tbody>
+
+    </table>
+
+
+    <p id="message"></p>
+
+</div>
+
+
+<script>
+
+async function searchDonors() {
+
+    const bloodGroup =
+        document.getElementById("bloodGroup").value;
+
+    const location =
+        document.getElementById("location").value.trim();
+
+    const table =
+        document.getElementById("donorTable");
+
+    const message =
+        document.getElementById("message");
+
+    table.innerHTML = "";
+
+    message.innerText = "Searching...";
+
+    try {
+
+        const params = new URLSearchParams({
+
+            bloodGroup: bloodGroup,
+
+            location: location
+
+        });
+
+        const response = await fetch('/api/donors?' + params);
+
+        const donors = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(donors.message || "Search failed");
+
+        }
+
+        let found = 0;
+
+        donors.forEach(function(donor) {
+
+            const row = table.insertRow();
+
+            row.insertCell(0).innerText =
+                donor.Registration_ID;
+
+            row.insertCell(1).innerText =
+                donor.Name;
+
+            row.insertCell(2).innerText =
+                donor.Contact;
+
+            row.insertCell(3).innerText =
+                donor.Blood_Group;
+
+            row.insertCell(4).innerText =
+                donor.Location;
+
+            row.insertCell(5).innerText =
+                donor.Registration_Date
+                ? new Date(donor.Registration_Date).toLocaleDateString()
+                : "Not Available";
+
+            found++;
+
+        });
+
+        message.innerText =
+
+            found === 0
+
+            ? "No matching donors found."
+
+            : found + " donor(s) found.";
+
+    }
+
+    catch (error) {
+
+        message.innerText = "Unable to search donors.";
+
+        console.log(error);
+
+    }
+
+}
+
+</script>
+
+
+</body>
+</html>
+```
